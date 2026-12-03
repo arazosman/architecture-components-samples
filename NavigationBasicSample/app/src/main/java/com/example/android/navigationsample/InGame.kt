@@ -16,35 +16,93 @@
 
 package com.example.android.navigationsample
 
-import android.os.Bundle
-import androidx.fragment.app.Fragment
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.navigation.Navigation
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private val answerOptions = listOf(
+    R.string.answer_1 to false,
+    R.string.answer_2 to false,
+    R.string.answer_3 to true,
+    R.string.answer_4 to false,
+)
 
 /**
  * Shows a question and four answers.
  */
-class InGame : Fragment() {
-
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View? {
-        // Inflate the layout for this fragment
-        val view = inflater.inflate(R.layout.fragment_in_game, container, false)
-
-        val gameOverListener: (View) -> Unit = {
-            Navigation.findNavController(view).navigate(R.id.action_in_game_to_gameOver)
+@Composable
+fun InGameScreen(
+    onCorrectAnswerClick: () -> Unit,
+    onWrongAnswerClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF7DFFFF))
+            .safeDrawingPadding()
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.image_category_tvmovies_raster),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(225.dp),
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = stringResource(R.string.question_1),
+            color = Color.Black,
+            fontSize = 30.sp,
+            fontWeight = FontWeight.Bold,
+            lineHeight = 36.sp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp),
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        answerOptions.forEach { (answerRes, isCorrect) ->
+            val onClick = if (isCorrect) onCorrectAnswerClick else onWrongAnswerClick
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onClick)
+                    .padding(horizontal = 18.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(
+                    checked = false,
+                    onCheckedChange = { onClick() },
+                )
+                Text(
+                    text = stringResource(answerRes),
+                    color = Color.Black,
+                )
+            }
         }
-
-        view.findViewById<View>(R.id.checkBox).setOnClickListener(gameOverListener)
-        view.findViewById<View>(R.id.checkBox2).setOnClickListener(gameOverListener)
-        view.findViewById<View>(R.id.checkBox4).setOnClickListener(gameOverListener)
-
-        view.findViewById<View>(R.id.checkBox3).setOnClickListener {
-            Navigation.findNavController(view).navigate(R.id.action_in_game_to_resultsWinner)
-        }
-
-        return view
     }
 }

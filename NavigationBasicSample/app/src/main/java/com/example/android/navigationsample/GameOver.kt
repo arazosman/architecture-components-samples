@@ -16,27 +16,65 @@
 
 package com.example.android.navigationsample
 
-import android.os.Bundle
-import androidx.fragment.app.Fragment
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.navigation.Navigation
-
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * Shows a game over screen and a button to start over.
  */
-class GameOver : Fragment() {
-
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View? {
-        // Inflate the layout for this fragment
-        val view = inflater.inflate(R.layout.fragment_game_over, container, false)
-
-        view.findViewById<View>(R.id.play_btn4).setOnClickListener {
-            Navigation.findNavController(view).navigate(R.id.action_game_over_to_match)
+@Composable
+fun GameOverScreen(onTryAgainClick: () -> Unit) {
+    val lightCoral = Color(0xFFFFE2DF)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFFF897D))
+            .safeDrawingPadding()
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(R.string.game_over),
+            color = lightCoral,
+            fontSize = 62.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        OutlinedButton(
+            onClick = onTryAgainClick,
+            border = BorderStroke(2.dp, lightCoral),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = lightCoral),
+            modifier = Modifier
+                .widthIn(min = 160.dp)
+                .height(48.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.try_again),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+            )
         }
-        return view
     }
 }

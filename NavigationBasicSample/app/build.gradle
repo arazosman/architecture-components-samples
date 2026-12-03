@@ -15,34 +15,37 @@
  */
 
 apply plugin: 'com.android.application'
-
-apply plugin: 'kotlin-android'
-
-apply plugin: 'kotlin-android-extensions'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+apply plugin: 'org.jetbrains.kotlin.plugin.serialization'
 
 android {
-    compileSdkVersion build_versions.compile_sdk
+    namespace 'com.example.android.navigationsample'
+    compileSdk {
+        version = release(build_versions.compile_sdk) {
+            minorApiLevel = build_versions.compile_sdk_minor
+        }
+    }
     defaultConfig {
         applicationId "com.example.android.navigationsample"
-        minSdkVersion build_versions.min_sdk
-        targetSdkVersion build_versions.target_sdk
+        minSdk build_versions.min_sdk
+        targetSdk build_versions.target_sdk
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
     }
+    buildFeatures {
+        compose true
+    }
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
-    }
-    kotlinOptions {
-        jvmTarget = "1.8"
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
     // Robolectric
@@ -54,51 +57,41 @@ android {
 
     sourceSets {
         androidTest {
-            java.srcDirs += "src/uiTest/java"
+            kotlin.directories.add("src/uiTest/java")
         }
         test {
-            java.srcDirs += "src/uiTest/java"
-            resources.srcDirs += 'src/uiTest/resources'
+            kotlin.directories.add("src/uiTest/java")
+            resources.directories.add('src/uiTest/resources')
         }
     }
 }
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
-    implementation deps.kotlin.stdlib
-    implementation deps.app_compat
-    implementation deps.material
-    implementation deps.constraint_layout
     implementation deps.core_ktx
 
-    implementation deps.lifecycle.viewmodel_ktx
+    // Compose and Navigation 3
+    implementation platform(deps.compose_bom)
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.compose.material3:material3'
+    implementation deps.activity.compose
+    implementation deps.navigation3.runtime
+    implementation deps.navigation3.ui
+    implementation deps.kotlinx_serialization_core
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
 
-    implementation deps.navigation.fragment_ktx
-    implementation deps.navigation.runtime_ktx
-    implementation deps.fragment.runtime_ktx
-
-    // "androidx.fragment:fragment-testing" must be scoped to all sourcesets.
-    implementation deps.fragment.testing
-    // Forcing androidx.test:core version
-    implementation deps.atsl.core
-
-    // Espresso and UI Testing
-    androidTestImplementation deps.atsl.core
+    // Instrumented UI Testing
+    androidTestImplementation platform(deps.compose_bom)
+    androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
     androidTestImplementation deps.atsl.ext_junit
-    androidTestImplementation deps.espresso.core
-    androidTestImplementation deps.espresso.contrib
-    androidTestImplementation deps.espresso.intents
-    androidTestImplementation deps.navigation.testing
     androidTestImplementation deps.truth
 
     // Host-side tests
-    testImplementation deps.atsl.core
+    testImplementation platform(deps.compose_bom)
+    testImplementation 'androidx.compose.ui:ui-test-junit4'
     testImplementation deps.atsl.ext_junit
     testImplementation deps.robolectric
-    // Espresso API running in Robolectric
-    testImplementation deps.espresso.core
-    testImplementation deps.espresso.contrib
-    testImplementation deps.espresso.intents
-    testImplementation deps.navigation.testing
     testImplementation deps.truth
 }
