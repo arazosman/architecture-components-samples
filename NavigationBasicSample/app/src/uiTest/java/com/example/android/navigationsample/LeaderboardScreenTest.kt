@@ -1,43 +1,35 @@
 package com.example.android.navigationsample
 
-import androidx.fragment.app.testing.launchFragmentInContainer
-import androidx.navigation.Navigation
-import androidx.navigation.testing.TestNavHostController
-import androidx.test.core.app.ApplicationProvider
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.contrib.RecyclerViewActions.actionOnItem
-import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
-import androidx.test.espresso.matcher.ViewMatchers.withId
-import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class LeaderboardScreenTest {
 
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
     @Test
     fun testNavigateToProfile() {
-        val navController = TestNavHostController(ApplicationProvider.getApplicationContext())
-
-        // Create a graphical FragmentScenario for the Leaderboard fragment
-        val leaderboardScenario = launchFragmentInContainer<Leaderboard>()
-
-        // Set the NavController property on the fragment
-        leaderboardScenario.onFragment { fragment ->
-            navController.setGraph(R.navigation.navigation)
-            navController.setCurrentDestination(R.id.leaderboard)
-            Navigation.setViewNavController(fragment.requireView(), navController)
+        val backStack = NavBackStack<NavKey>(TitleRoute, LeaderboardRoute)
+        composeTestRule.setContent {
+            NavigationSampleApp(backStack = backStack)
         }
 
-        onView(withId(R.id.leaderboard_list)).perform(
-                actionOnItem<MyAdapter.ViewHolder>(hasDescendant(withText("Flo")), click()))
+        composeTestRule.onNodeWithText("Flo").performClick()
 
-        val backStack = navController.backStack
-        val currentDestination = backStack.last()
-        assertThat(currentDestination.destination.id).isEqualTo(R.id.user_profile)
-        assertThat(currentDestination.arguments!!["userName"]).isEqualTo("Flo")
+        assertThat(backStack.toList())
+            .containsExactly(TitleRoute, LeaderboardRoute, UserProfileRoute("Flo"))
+            .inOrder()
+        composeTestRule.onNodeWithText("Flo").assertIsDisplayed()
     }
 }
