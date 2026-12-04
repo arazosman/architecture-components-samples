@@ -16,65 +16,39 @@
 
 package com.example.android.navigationsample
 
-import androidx.fragment.app.testing.launchFragmentInContainer
-import androidx.navigation.Navigation
-import androidx.navigation.testing.TestNavHostController
-import androidx.test.annotation.UiThreadTest
-import androidx.test.core.app.ApplicationProvider
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.google.common.truth.Truth.assertThat
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * A simple test class that can be run both on device (or emulator) or on the host (as a JVM test
- * using Robolectric).
+ * UI tests for the title screen navigation that run on device or on the host with Robolectric.
  */
 @RunWith(AndroidJUnit4::class)
 class TitleScreenTestKotlin {
 
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
     @Test
     fun testNavigateToPlay() {
-        // Create a TestNavHostController
-        val navController = TestNavHostController(ApplicationProvider.getApplicationContext())
+        composeTestRule.setContent { NavigationSampleApp() }
 
-        // Create a graphical FragmentScenario for the TitleScreen
-        val titleScenario = launchFragmentInContainer<TitleScreen>()
+        composeTestRule.onNodeWithText("Play").performClick()
 
-        // Set the NavController property on the fragment
-        titleScenario.onFragment { fragment ->
-            navController.setGraph(R.navigation.navigation)
-            Navigation.setViewNavController(fragment.requireView(), navController)
-        }
-
-        // Verify that performing a click changes the NavController's state
-        onView(withId(R.id.play_btn)).perform(click())
-
-        val currentDestination = navController.backStack.last()
-        assertThat(currentDestination.destination.id).isEqualTo(R.id.register)
+        composeTestRule.onNodeWithText("Select an Avatar").assertIsDisplayed()
     }
 
     @Test
     fun testNavigateToLeaderboard() {
-        // Create a TestNavHostController
-        val navController = TestNavHostController(ApplicationProvider.getApplicationContext())
+        composeTestRule.setContent { NavigationSampleApp() }
 
-        // Create a graphical FragmentScenario for the TitleScreen
-        val titleScenario = launchFragmentInContainer<TitleScreen>()
+        composeTestRule.onNodeWithText("Leaderboards").performClick()
 
-        // Set the NavController property on the fragment
-        titleScenario.onFragment { fragment: TitleScreen ->
-            navController.setGraph(R.navigation.navigation)
-            Navigation.setViewNavController(fragment.requireView(), navController)
-        }
-
-        // Verify that performing a click changes the NavController's state
-        onView(withId(R.id.leaderboard_btn)).perform(click())
-
-        val currentDestination = navController.backStack.last()
-        assertThat(currentDestination.destination.id).isEqualTo(R.id.leaderboard)
+        composeTestRule.onNodeWithText("Flo").assertIsDisplayed()
     }
 }
