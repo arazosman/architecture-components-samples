@@ -3,35 +3,24 @@ Android Architecture Components Navigation Basic Sample
 
 ### Features
 
-This sample showcases the following features of the Navigation component:
+This sample showcases the following features of Jetpack Navigation 3 with Jetpack Compose:
 
- * Navigating via actions
- * Transitions
- * Popping destinations from the back stack
- * Arguments (profile screen receives a user name)
- * Deep links (`www.example.com/user/{user name}` opens the profile screen)
+ * Typed `@Serializable` `NavKey` routes and `rememberNavBackStack`
+ * Hosting screens with `NavDisplay` and `entryProvider`
+ * Global and per-entry screen transitions, including predictive back
+ * Popping destinations from the back stack (`popUpTo`)
+ * Typed route arguments (profile screen receives a `userName`)
+ * Deep links (`www.example.com/user/{userName}` opens the profile screen with a synthetic back stack via `UriDeepLinkMatcher`)
 
 ### Screenshots
-<img src="screenshot.png" height="400" alt="Screenshot"/> 
-
-### Other Resources
-
- * Particularly In Java, consider using `Navigation.createNavigateOnClickListener()` to quickly
- create click listeners.
- * Consider including the [Navigation KTX libraries](https://developer.android.com/topic/libraries/architecture/adding-components#navigation)
-  for more concise uses of the Navigation component. For example, calls to `Navigation.findNavController(view)` can
- be expressed as `view.findNavController()`.
+<img src="screenshot.png" height="400" alt="Screenshot"/>
 
 ### Tests
 
-This sample contains UI tests that can be run on device (or emulator) or on the host
-(as a JVM test, using Robolectric). As of Android Studio (3.3.1), running these tests will default
-to Android Instrumented test (device or emulator). In order to run them with Robolectric you have
-two options:
- * From the command line, running `./gradlew test`
- * From Android Studio, creating a new "Android JUnit" run configuration and targeting "all
- in package" or a specific class or directory.
+This sample contains Compose UI tests in `app/src/uiTest` that can run on device (or emulator) or on the host as JVM tests using Robolectric:
 
+ * From the command line, run `./gradlew testDebugUnitTest`
+ * For instrumented test builds, run `./gradlew assembleDebugAndroidTest`
 
 License
 -------

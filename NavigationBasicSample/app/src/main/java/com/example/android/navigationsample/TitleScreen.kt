@@ -16,30 +16,90 @@
 
 package com.example.android.navigationsample
 
-import android.os.Bundle
-import androidx.fragment.app.Fragment
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.widget.Button
-import androidx.navigation.Navigation
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * Shows the main title screen.
  */
-class TitleScreen : Fragment() {
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
-    ): View? {
-        val view = inflater.inflate(R.layout.fragment_title_screen, container, false)
-
-        view.findViewById<Button>(R.id.play_btn).setOnClickListener {
-            Navigation.findNavController(view).navigate(R.id.action_title_screen_to_register)
+@Composable
+fun TitleScreen(
+    onPlayClick: () -> Unit,
+    onLeaderboardClick: () -> Unit,
+) {
+    val accentColor = colorResource(R.color.colorAccent)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White)
+            .safeDrawingPadding()
+            .padding(horizontal = 8.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(R.string.trivia),
+            color = accentColor,
+            fontSize = 62.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        Image(
+            painter = painterResource(R.drawable.image_category_entertainment_raster),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(225.dp),
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = onPlayClick,
+            shape = RoundedCornerShape(30.dp),
+            border = BorderStroke(4.dp, accentColor),
+            modifier = Modifier
+                .width(144.dp)
+                .height(48.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.play),
+                color = accentColor,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+            )
         }
-        view.findViewById<Button>(R.id.leaderboard_btn).setOnClickListener {
-            Navigation.findNavController(view).navigate(R.id.action_title_screen_to_leaderboard)
+        Spacer(modifier = Modifier.height(8.dp))
+        TextButton(onClick = onLeaderboardClick) {
+            Text(
+                text = stringResource(R.string.leaderboards),
+                color = accentColor,
+            )
         }
-
-        return view
     }
 }

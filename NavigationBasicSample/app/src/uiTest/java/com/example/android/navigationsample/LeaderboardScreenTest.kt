@@ -1,43 +1,45 @@
+/*
+ * Copyright 2019, The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.example.android.navigationsample
 
-import androidx.fragment.app.testing.launchFragmentInContainer
-import androidx.navigation.Navigation
-import androidx.navigation.testing.TestNavHostController
-import androidx.test.core.app.ApplicationProvider
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.contrib.RecyclerViewActions.actionOnItem
-import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
-import androidx.test.espresso.matcher.ViewMatchers.withId
-import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class LeaderboardScreenTest {
 
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
     @Test
     fun testNavigateToProfile() {
-        val navController = TestNavHostController(ApplicationProvider.getApplicationContext())
-
-        // Create a graphical FragmentScenario for the Leaderboard fragment
-        val leaderboardScenario = launchFragmentInContainer<Leaderboard>()
-
-        // Set the NavController property on the fragment
-        leaderboardScenario.onFragment { fragment ->
-            navController.setGraph(R.navigation.navigation)
-            navController.setCurrentDestination(R.id.leaderboard)
-            Navigation.setViewNavController(fragment.requireView(), navController)
+        var selectedUser: String? = null
+        composeTestRule.setContent {
+            LeaderboardScreen(onUserClick = { selectedUser = it })
         }
 
-        onView(withId(R.id.leaderboard_list)).perform(
-                actionOnItem<MyAdapter.ViewHolder>(hasDescendant(withText("Flo")), click()))
+        composeTestRule.onNodeWithText("Flo").performClick()
 
-        val backStack = navController.backStack
-        val currentDestination = backStack.last()
-        assertThat(currentDestination.destination.id).isEqualTo(R.id.user_profile)
-        assertThat(currentDestination.arguments!!["userName"]).isEqualTo("Flo")
+        assertThat(selectedUser).isEqualTo("Flo")
     }
 }

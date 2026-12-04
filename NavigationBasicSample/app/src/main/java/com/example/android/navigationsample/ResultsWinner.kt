@@ -16,31 +16,92 @@
 
 package com.example.android.navigationsample
 
-import android.os.Bundle
-import androidx.fragment.app.Fragment
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.widget.Button
-import androidx.navigation.Navigation
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private val WinnerBackground = Color(0xFFB7F8C9)
+private val WinnerForeground = Color(0xFF35A571)
 
 /**
  * Shows the winning screen.
  */
-class ResultsWinner : Fragment() {
-
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View? {
-        // Inflate the layout for this fragment
-        val view = inflater.inflate(R.layout.fragment_results_winner, container, false)
-
-        view.findViewById<Button>(R.id.play_btn2).setOnClickListener {
-            Navigation.findNavController(view).navigate(R.id.action_results_winner_to_match)
+@Composable
+fun ResultsWinnerScreen(
+    onNextMatchClick: () -> Unit,
+    onLeaderboardClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(WinnerBackground)
+            .safeDrawingPadding()
+            .padding(horizontal = 8.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(R.string.congratulations),
+            color = WinnerForeground,
+            fontSize = 36.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Image(
+            painter = painterResource(R.drawable.icon_category_leaderboard_raster),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(279.dp),
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        OutlinedButton(
+            onClick = onNextMatchClick,
+            shape = RoundedCornerShape(30.dp),
+            border = BorderStroke(4.dp, WinnerForeground),
+            modifier = Modifier
+                .width(160.dp)
+                .height(48.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.next_match),
+                color = WinnerForeground,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+            )
         }
-
-        view.findViewById<Button>(R.id.leaderboard_btn2).setOnClickListener {
-            Navigation.findNavController(view).navigate(R.id.action_results_winner_to_leaderboard)
+        Spacer(modifier = Modifier.height(8.dp))
+        TextButton(onClick = onLeaderboardClick) {
+            Text(
+                text = stringResource(R.string.leaderboards),
+                color = WinnerForeground,
+            )
         }
-        return view
     }
 }

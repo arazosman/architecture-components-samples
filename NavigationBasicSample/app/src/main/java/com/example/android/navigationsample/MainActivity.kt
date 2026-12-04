@@ -17,15 +17,20 @@
 package com.example.android.navigationsample
 
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 
 /**
- * An activity that inflates a layout that has a NavHostFragment.
+ * Main entry point hosting the Navigation 3 Compose UI.
  */
-class MainActivity : AppCompatActivity() {
+class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        enableEdgeToEdge()
+        setContent {
+            NavigationSampleApp()
+        }
     }
 }
